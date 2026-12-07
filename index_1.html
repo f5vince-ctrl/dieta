@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b1f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A dieta">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Giorni a dieta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: affettuoso, semplice, incoraggiante senza pressione
+   IDEA: un calendario a strappo da cucina, con il numero del giorno enorme
+   PICTURE: il foglio del calendario con il contatore, poi il mese da toccare
+   COLOUR and TYPE: prugna profonda + mandarino, fondo bianco; Fraunces per i numeri, Outfit per il testo
+   LAYOUT: una colonna da telefono, centrata, tutto a portata di pollice */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1020);--ink:light-dark(#2a1533,#f6eef8);--plum:light-dark(#3b1f4a,#2c1638);--soft:light-dark(#f4eef6,#28182f);--line:light-dark(#e4d9e8,#3d2a47);--acc:#f28a2e;--off:light-dark(#d9d2dc,#4a3a52);--mut:light-dark(#6d5a76,#b9a8c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.1}
+button{font:inherit;min-height:44px;border-radius:12px;border:0;cursor:pointer;padding:0 18px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#2a1533;font-weight:600}
+.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top h1{font-size:22px}
+.gear{background:none;color:var(--mut);padding:0 10px;font-size:15px}
+.sheet{background:var(--plum);color:#fff;border-radius:22px;padding:22px 20px 24px;text-align:center;position:relative;box-shadow:0 14px 30px -14px #3b1f4a88}
+.sheet::before{content:"";position:absolute;top:-7px;left:50%;width:58%;transform:translateX(-50%);height:14px;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--bg) 10px 16px);border-radius:7px}
+.lab{font-size:15px;opacity:.85}
+.big{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(96px,32vw,150px);line-height:1;margin:6px 0 2px;color:#ffd7ae}
+.big.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.85);opacity:.4}100%{transform:scale(1);opacity:1}}
+.since{font-size:15px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.stats div{background:#ffffff14;border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;color:#fff}
+.stats span{font-size:13px;opacity:.85}
+.goal{margin-top:16px;text-align:left;font-size:14px}
+.bar{height:10px;background:#ffffff22;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .6s}
+</style>
+<section id="main" class="hide">
+  <div class="top"><h1>Giorni a dieta</h1><button class="gear" id="openSet" aria-label="Impostazioni">Impostazioni</button></div>
+  <div class="sheet">
+    <div class="lab">Oggi è il giorno</div>
+    <div class="big" id="big">0</div>
+    <div class="since" id="since"></div>
+    <div class="stats">
+      <div><b id="sOn">0</b><span>giorni a dieta</span></div>
+      <div><b id="sStreak">0</b><span>di fila</span></div>
+      <div><b id="sBest">0</b><span>record di fila</span></div>
+    </div>
+    <div class="goal"><span id="goalTxt"></span><div class="bar"><i id="goalBar" style="width:0"></i></div></div>
+  </div>
+</section>
+
+<style>
+.cal{margin-top:22px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calh h2{font-size:20px;text-transform:capitalize}
+.calh button{min-width:44px;padding:0;background:var(--soft);color:var(--ink);font-size:20px}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow{text-align:center;font-size:13px;color:var(--mut);padding-bottom:2px}
+.d{aspect-ratio:1;min-height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0;background:transparent;color:var(--mut)}
+.d.on{background:var(--acc);color:#2a1533;font-weight:600}
+.d.no{background:var(--off);color:var(--ink);text-decoration:line-through}
+.d.today{box-shadow:0 0 0 2px var(--ink) inset}
+.d:disabled{cursor:default}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+</style>
+<section id="calSec" class="cal hide">
+  <div class="calh"><button id="prev" aria-label="Mese precedente">‹</button><h2 id="mTitle"></h2><button id="next" aria-label="Mese successivo">›</button></div>
+  <p class="hint">Tocca un giorno per segnarlo come sgarro (o per toglierlo).</p>
+  <div class="grid" id="grid"></div>
+  <div class="leg"><span><i style="background:var(--acc)"></i>a dieta</span><span><i style="background:var(--off)"></i>sgarro</span></div>
+</section>
+
+<style>
+.card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:26px;margin-bottom:8px}
+.card p{margin:0 0 14px;color:var(--mut)}
+.card label{display:block;font-weight:500;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row button{flex:1 1 140px}
+.danger{background:transparent;color:#c0392b;border:1px solid #c0392b66}
+.backup{margin-top:18px;font-size:14px;color:var(--mut)}
+</style>
+<section id="setup" class="hide">
+  <div class="card">
+    <h2 id="setTitle">Da quando sei a dieta?</h2>
+    <p id="setTxt">Scegli il primo giorno: il contatore partirà da lì e salirà da solo ogni giorno.</p>
+    <label for="startIn">Primo giorno</label>
+    <input type="date" id="startIn">
+    <div class="row"><button class="pri" id="save">Inizia</button><button class="sec hide" id="cancel">Annulla</button></div>
+    <div id="resetBox" class="hide">
+      <div class="row"><button class="danger" id="reset">Ricomincia da oggi</button></div>
+      <div id="confirm" class="hide"><p style="margin:12px 0 0">Sicura? Il conteggio e gli sgarri segnati verranno azzerati.</p>
+        <div class="row"><button class="danger" id="yes">Sì, ricomincia</button><button class="sec" id="no">No</button></div></div>
+      <p class="backup">I dati sono salvati su questo telefono. Apri sempre la pagina dall'icona sulla Home.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+{
+const KEY='contatore-dieta-v1';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const today=()=>ymd(new Date());
+const fmt=s=>parse(s).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+let st=null;
+try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){st=null}
+if(st&&(!st.start||!Array.isArray(st.off)))st=null;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let view=new Date();view.setDate(1);
+const GOALS=[7,14,21,30,60,90,100,180,365,500,730,1000];
+
+function stats(){
+  const t=today(),off=new Set(st.off);
+  const total=Math.max(dayDiff(st.start,t)+1,0);
+  let on=0,run=0,best=0;
+  for(let i=0;i<total;i++){
+    const d=new Date(parse(st.start));d.setDate(d.getDate()+i);
+    if(off.has(ymd(d))){run=0}else{on++;run++;best=Math.max(best,run)}
+  }
+  return{total,on,streak:run,best};
+}
+function render(){
+  const s=stats();
+  $('big').textContent=s.total;
+  $('since').textContent=s.total>0?'dal '+fmt(st.start):'si parte il '+fmt(st.start);
+  $('sOn').textContent=s.on;$('sStreak').textContent=s.streak;$('sBest').textContent=s.best;
+  const g=GOALS.find(x=>x>s.on)||Math.ceil((s.on+1)/365)*365;
+  const prevG=[0,...GOALS].filter(x=>x<=s.on).pop()||0;
+  const left=g-s.on;
+  $('goalTxt').textContent='Prossimo traguardo: '+g+' giorni a dieta (ne mancano '+left+')';
+  $('goalBar').style.width=Math.min(100,(s.on-prevG)/(g-prevG)*100)+'%';
+  renderCal();
+}
+function renderCal(){
+  const y=view.getFullYear(),m=view.getMonth(),t=today(),off=new Set(st.off);
+  $('mTitle').textContent=view.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let h=['L','M','M','G','V','S','D'].map(x=>'<div class="dow">'+x+'</div>').join('');
+  h+='<div></div>'.repeat(first);
+  for(let i=1;i<=n;i++){
+    const k=y+'-'+pad(m+1)+'-'+pad(i);
+    const inR=k>=st.start&&k<=t;
+    const cls='d'+(inR?(off.has(k)?' no':' on'):'')+(k===t?' today':'');
+    h+='<button class="'+cls+'" data-k="'+k+'"'+(inR?'':' disabled')+' aria-label="'+i+'">'+i+'</button>';
+  }
+  $('grid').innerHTML=h;
+  $('next').disabled=(y*12+m)>=(new Date().getFullYear()*12+new Date().getMonth());
+  $('next').style.opacity=$('next').disabled?.35:1;
+}
+function show(which){
+  const setup=which==='setup';
+  $('setup').classList.toggle('hide',!setup);
+  $('main').classList.toggle('hide',setup);
+  $('calSec').classList.toggle('hide',setup);
+  $('confirm').classList.add('hide');
+  if(setup){
+    $('startIn').max=today();
+    $('startIn').value=st?st.start:today();
+    $('cancel').classList.toggle('hide',!st);
+    $('resetBox').classList.toggle('hide',!st);
+    $('setTitle').textContent=st?'Impostazioni':'Da quando sei a dieta?';
+    $('save').textContent=st?'Salva data':'Inizia';
+  }else{render();const b=$('big');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+}
+$('save').addEventListener('click',()=>{
+  const v=$('startIn').value||today();
+  const s=v>today()?today():v;
+  st=st?{...st,start:s,off:st.off.filter(k=>k>=s)}:{start:s,off:[]};
+  persist();view=new Date();view.setDate(1);show('main');
+});
+$('cancel').addEventListener('click',()=>show('main'));
+$('openSet').addEventListener('click',()=>show('setup'));
+$('reset').addEventListener('click',()=>$('confirm').classList.remove('hide'));
+$('no').addEventListener('click',()=>$('confirm').classList.add('hide'));
+$('yes').addEventListener('click',()=>{st={start:today(),off:[]};persist();show('main')});
+$('prev').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);renderCal()});
+$('next').addEventListener('click',()=>{if(!$('next').disabled){view.setMonth(view.getMonth()+1);renderCal()}});
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;
+  const k=b.dataset.k,i=st.off.indexOf(k);
+  if(i>=0)st.off.splice(i,1);else st.off.push(k);
+  persist();render();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st&&!$('main').classList.contains('hide'))render()});
+show(st?'main':'setup');
+}
+</script>
+</body>
+</html>
